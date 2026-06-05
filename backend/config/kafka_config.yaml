@@ -1,0 +1,68 @@
+# Kafka Configuration for Map Viewer Backend
+# All values are configurable - no hardcoded topics or message names
+
+kafka:
+  # Kafka broker connection
+  bootstrap_servers: "${KAFKA_BOOTSTRAP_SERVERS:-localhost:9092}"
+  
+  # Security settings (optional)
+  security_protocol: "${KAFKA_SECURITY_PROTOCOL:-PLAINTEXT}"  # PLAINTEXT, SASL_PLAINTEXT, SSL, SASL_SSL
+  sasl_mechanism: "${KAFKA_SASL_MECHANISM:-}"  # PLAIN, SCRAM-SHA-256, SCRAM-SHA-512
+  sasl_username: "${KAFKA_SASL_USERNAME:-}"
+  sasl_password: "${KAFKA_SASL_PASSWORD:-}"
+  
+  # Robot Status Topics
+  request_topic: "${KAFKA_REQUEST_TOPIC:-robot.command}"
+  response_topic: "${KAFKA_RESPONSE_TOPIC:-robot.events}"
+  
+  # Robot Status Message configuration
+  request_message_name: "${KAFKA_REQUEST_MESSAGE_NAME:-get-robot-status}"
+  response_message_name: "${KAFKA_RESPONSE_MESSAGE_NAME:-robot-status}"
+  
+  # Service identification
+  source_service: "${KAFKA_SOURCE_SERVICE:-map-viewer}"
+  response_routing: "${KAFKA_RESPONSE_ROUTING:-pick-assist-map-viewer}"
+  
+  # Consumer settings
+  consumer_group: "${KAFKA_CONSUMER_GROUP:-map-viewer-consumer}"
+  auto_offset_reset: "latest"  # earliest, latest
+  
+  # Timeouts and retries
+  request_timeout_ms: 30000
+  retry_backoff_ms: 1000
+  max_retries: 3
+  
+  # Polling interval for status requests (seconds)
+  poll_interval: 5
+
+# Navigation Events Configuration (NEW)
+# Configurable topic and message names for robot path/navigation events
+navigation_events:
+  # Topic for navigation path events
+  topic: "${KAFKA_NAV_EVENTS_TOPIC:-pickassistdev-flacoval.pick-assist-robot.nav.events}"
+  # Message name to filter for navigation events
+  message_name: "${KAFKA_NAV_MESSAGE_NAME:-robot-path-event}"
+  # Consumer group for navigation events (separate from status events)
+  consumer_group: "${KAFKA_NAV_CONSUMER_GROUP:-map-viewer-nav-events}"
+  # Source service filter (optional - leave empty to accept all sources)
+  source_service_filter: "${KAFKA_NAV_SOURCE_FILTER:-}"
+  # Update interval for mock mode (seconds)
+  update_interval: "${KAFKA_NAV_UPDATE_INTERVAL:-2}"
+
+# WebSocket configuration
+websocket:
+  enabled: true
+  robot_status_path: "/ws/robot-status"
+  navigation_events_path: "/ws/navigation-events"
+  heartbeat_interval: 30
+
+# Feature flags
+features:
+  # Enable Kafka integration (set to false to use mock data)
+  kafka_enabled: "${KAFKA_ENABLED:-false}"
+  # Enable navigation events consumer
+  navigation_events_enabled: "${KAFKA_NAV_ENABLED:-true}"
+  # Enable request for specific robot IDs
+  allow_specific_robot_requests: true
+  # Log raw Kafka messages for debugging
+  debug_logging: "${KAFKA_DEBUG:-false}"
